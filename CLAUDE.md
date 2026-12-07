@@ -116,6 +116,16 @@ is **built locally and only published by CI**:
 - **Seurat 6.0.0** (released 7 Nov 2026) is on the VM and passes the full fresh run.
 - **NeighbourNet's "p.val" is inverted:** higher means a stronger edge, and an edge is
   shown when the value is above `cutoff`.
+- **The user's Mac (since 19 Nov):** R 4.6.2 is the default, installed with `rig`
+  (`rig list`; `rig default 4.5-arm64` switches back to R 4.5.1, which is still
+  installed). The workshop packages are in `~/Library/R/arm64/4.6/library` and pass
+  `check_setup.R`. The user's other 604 R 4.5 packages are listed in
+  `~/R-4.5-packages.rds` and have not been reinstalled for 4.6 yet; PhiSpace and
+  NeighbourNet must stay at the workshop pins when they are. This checkout's `data/` and
+  `results/` are copy-on-write copies of the old clone's folders, so renders here do not
+  change the old clone. `destiny` needs `smoother`, which is archived on CRAN; R 4.6
+  binaries installed without trouble, but on another R version it may need the CRAN
+  archive tarball.
 - **Don't change the user's main R library to test things.** It is the user's working
   environment. Install into an isolated library instead (`R_LIBS=<scratch dir> Rscript ...`).
 
@@ -168,14 +178,21 @@ Proposed 180-minute timetable:
 | 2:00–2:50 | Module 3 |
 | 2:50–3:00 | Wrap-up |
 
-### Status (end of 11 Nov 2026)
+### Status (end of 19 Nov 2026)
 
-Done: modules renumbered 1–3; Introduction (`00_introduction.Rmd`) written; Module 2
-trimmed; Module 3 has an interactive network section with 3 exercises; website live; all
-four files pass `dry_run.R` (cached and `--fresh`).
+Done: modules renumbered 1–3; Introduction (`00_introduction.Rmd`) written; Module 3 has
+an interactive network section; exercises in every module; website live. On 19 Nov:
+Module 2 simplified (see below), Module 1 text matched to it, and draft Quarto slide decks
+for Modules 1–3 written. All four vignettes pass `dry_run.R` (cached) on R 4.6.2; the
+`--fresh` run was last done on 11 Nov, before the Module 2 change (which only reorders
+cached runs, so no cache content changed).
 
-**Next, led by the user:** their own manual edits and review of the vignettes, then
-slides. Their edits take precedence: before changing a vignette, check `git diff` /
+**Not yet pushed** (the user chose to wait): `5ec6b59` (Module 2 rework + site rebuild on
+R 4.6.2) and `c03d57f` (Module 1 text fixes). `slides/` is untracked: the user is
+reviewing the decks before deciding whether to commit them.
+
+**Next, led by the user:** review the slide decks and the Module 2 rework, then push.
+Their edits take precedence: before changing a vignette, check `git diff` /
 `git log` for their recent changes and don't overwrite them. After any vignette change,
 run `Rscript setup/dry_run.R`, then `Rscript setup/build_site.R`, and commit `docs/` with
 the change.
@@ -201,12 +218,32 @@ Notes for that work:
   DPT is all-or-nothing; cluster 8 (a foetal island) gets mid pseudotime on PCA but is early
   with DPT on Φ-Space; all five orderings agree with stage at ρ = 0.72–0.75; lineages 7 vs 3
   in Extension A.
-- **Slides:** adapt the old `afternoon_30min_xaringan.Rmd` from the original repo
-  (`~/Documents/GitHub/single_cell_workshop/`). Follow the slide conventions referenced in
-  the user's global CLAUDE.md (read that SKILL.md first). Renumber to Modules 1–3, add an
-  Introduction section, and make "run the repo-download snippet" the first instruction on
-  the opening slide. Before reusing the old slides' claims about results, check them
-  against the current rendered modules.
+- **Slides (draft, 19 Nov, under the user's review):** one Quarto revealjs deck per module
+  in `slides/` (`01_phispace.qmd`, `02_pseudotime.qmd`, `03_nnet.qmd`; 20, 18, 19 slides).
+  Agreed format: participants work in the Rmd and use the HTML site; a short deck frames
+  each module (concepts, "In RStudio: run chunk X" callouts, key figures, recap). The user
+  asked for native Quarto/reveal.js syntax only: no custom CSS or HTML. Conventions used:
+  - same YAML in every deck (1280×720, slide numbers, footer, `chalkboard: true`);
+  - figures are linked from `../docs/*_files/figure-html/<chunk-label>-1.png`, so a site
+    rebuild updates them; renaming a chunk breaks the link;
+  - few numbers on slides, each checked against the rendered HTML; values that change
+    with package versions (double-dipping counts) are given only roughly; detail goes in
+    `::: {.notes}`;
+  - highlighting with `code-line-numbers` steps and `.fragment .highlight-*` spans;
+  - `chalkboard` prevents `embed-resources`, so decks only work inside the repo or on the
+    site. They are not on the website yet: that would need `build_site.R` to render them
+    into `docs/` (it wipes `docs/` first).
+  - Render: `cd slides && quarto render 02_pseudotime.qmd` (Quarto 1.10 is installed).
+  - Check layout by screenshotting each slide with headless Chrome at 1280×720 with
+    `?fragments=false#/<slide-id>` and a fresh `--user-data-dir` per shot (otherwise the
+    hash is ignored). The built-in browser pane shows `file://` pages as static snapshots
+    without JavaScript, and starting a local web server was refused in this environment.
+  - Not yet done: an Introduction deck (the opening slide should make "run the
+    repo-download snippet" the first instruction); the decks were never clicked through
+    live (fragments, chalkboard, speaker view).
+  - `figs/nnet_cell-specific.png` and `figs/nnet_metanetwork.png` are assumed to be panels
+    of the NeighbourNet paper (Deng, Mao, Choi & Lê Cao 2026, *Genome Research* 36:785–801,
+    citation from the old xaringan deck). The user has not confirmed this.
 - 12 Nov: exercises with folded `<details>` solutions added (Intro 1, Module 1 three plus a
   double-dipping simulation, Module 2 the optional clustering extension, Module 3 six). Module 2's
   clustering pitfall now comes after the handoff save. Module 3 now uses
