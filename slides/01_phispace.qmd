@@ -1,13 +1,13 @@
 ---
 title: "Module 1: Continuous phenotyping with Φ-Space"
-subtitle: "Modelling continuous cell states using scRNA-seq data · BiocAsia 2026"
+subtitle: "Modelling continuous cell states using scRNA-seq data, BiocAsia 2026"
 author: "Jiadong Mao (UniMelb), Yidi Deng (Florey)"
 format:
   revealjs:
     width: 1280
     height: 720
     slide-number: true
-    footer: "Module 1 · Φ-Space · [workshop website](https://mao-lab-org.github.io/scWorkshop/)"
+    footer: "Module 1 Φ-Space, [workshop website](https://mao-lab-org.github.io/scWorkshop/)"
     chalkboard: true
     preview-links: auto
     code-line-numbers: true
@@ -23,19 +23,14 @@ format:
 The rendered page is on the [workshop website](https://mao-lab-org.github.io/scWorkshop/01_phispace_annotation.html).
 :::
 
-| Block | Time | Where |
-|---|---|---|
-| Why continuous scores | 10 min | slides |
-| Run Φ-Space | 15 min | RStudio |
-| Read the scores | 20 min | RStudio + slides |
-| Recap | 5 min | slides |
 
-::: {.notes}
-Participants should have run the repo-download snippet at the start of
-the day. Check that everyone can open the Rmd before going on.
-:::
 
-# Why not one label per cluster?
+
+
+
+
+
+# Why not discrete labels?
 
 ## Two assumptions behind cluster labels
 
@@ -53,20 +48,29 @@ It assumes:
 . . .
 
 Our data span **foetal, young and adult** hearts. Cardiomyocytes mature
-gradually, so assumption 2 throws away the gradient we want to study.
+gradually.
+
+
+
+
+
+
+
+
+
 
 ## A second problem: double-dipping {.smaller}
 
-Simulated cells from **one** population, so no gene truly differs.
+Simulate 1,000 cells from **one** population: no 'subtypes'.
 
-![](../docs/01_phispace_annotation_files/figure-html/double-dipping-1.png){.r-stretch}
+![](figs/docs/01_phispace_annotation_files/figure-html/double-dipping-1.png){fig-align="center" height="340"}
 
 ::: {.columns}
 ::: {.column width="60%"}
 ::: {.incremental}
-- **Random groups:** p-values spread evenly, as they should.
-- **Two clusters:** about 4× as many genes with p < 0.05. Clustering
-  splits cells along noise; the test then rediscovers that noise.
+- One round data cloud, but clustering still cuts it roughly
+  in two.
+- Random groups (resulting from a random split).
 :::
 :::
 
@@ -78,25 +82,58 @@ Run chunk `double-dipping`.
 :::
 :::
 
-::: {.notes}
-Don't quote exact counts: they change with the Seurat version. The
-point is the shape of the left histogram. Two papers on double-dipping
-are linked from the module page.
+
+
+
+
+
+## Phantom markers {.smaller}
+
+
+![](figs/docs/01_phispace_annotation_files/figure-html/double-dipping-test-1.png){.r-stretch}
+
+::: {.columns}
+::: {.column width="60%"}
+::: {.incremental}
+- **Random split:** p-values spread evenly.
+- **Two clusters:** about 4× as many genes with p < 0.05.
+- How should we read this? Cautious about 'fine cell types'.
+:::
 :::
 
-# Φ-Space {background-color="black" background-image="../figs/methods/PhiSpaceST_cover_art_preview.jpg" background-size="contain" background-position="right"}
+::: {.column width="40%"}
+::: {.callout-note}
+## In RStudio
+Run chunk `double-dipping-test`.
+:::
+:::
+:::
+
+
+
+
+
+
+
+
+# Φ-Space {background-color="black" background-image="figs/methods/PhiSpaceST_cover_art_preview.jpg" background-size="contain" background-position="right"}
 
 From labels to scores
 
-## Ask a different question {.smaller}
+
+
+
+
+
+
+## A different question {.smaller}
 
 ::: {.columns}
 ::: {.column width="50%"}
-Not *"which cell type is this cell?"* but
+Reference-based cell annotation asks:
 
 > **How much does this cell resemble each reference phenotype?**
 
-. . .
 
 - One score per **cell × phenotype**
 - Several phenotype layers at once: cell type **and** age group
@@ -117,6 +154,13 @@ Cell B is **between** foetal and young: a hard label would hide that.
 :::
 :::
 :::
+
+
+
+
+
+
+
 
 ## How Φ-Space works
 
@@ -141,6 +185,11 @@ does not double-dip.
 Mao, Deng & Lê Cao 2025, *Genome Biology*
 :::
 
+
+
+
+
+
 ## Our reference: Gao et al. 2026 heart atlas {.smaller}
 
 ::: {.incremental}
@@ -161,6 +210,12 @@ Result: **28** phenotype columns = 24 cell types + 4 age groups.
 Could a whole-*cell* reference annotate our *nuclei*? What could go
 wrong?
 :::
+
+
+
+
+
+
 
 # Hands-on: run Φ-Space
 
@@ -194,42 +249,42 @@ query <- PhiSpace(
 ```
 
 ::: {.fragment}
-Scores land in `reducedDim(query, "PhiSpace")`: **10,000 cells × 28
-phenotypes**, each column scaled to median 0 and maximum |score| 1.
+Scores in `reducedDim(query, "PhiSpace")`: **10,000 cells × 28
+phenotypes**.
 :::
 
-::: {.notes}
-Step through the highlights: inputs, the two phenotype layers, the
-assay, the model settings, the rare-phenotype filter. Runs in about
-2 seconds.
-:::
+
+
+
 
 # What the scores show
 
 ## Scores recover the donor stage {.smaller}
 
-![](../docs/01_phispace_annotation_files/figure-html/heatmap-scores-1.png){.r-stretch}
+![](figs/docs/01_phispace_annotation_files/figure-html/heatmap-scores-1.png){.r-stretch}
 
-::: {.fragment}
-Rows: query cells by donor stage. In the **age-group** block (left),
-foetal and young cells score highest on their own age group, although
-Φ-Space never saw the donor stage.
-:::
+
+
+
+
+
 
 ## The phenotype space in two dimensions
 
-![](../docs/01_phispace_annotation_files/figure-html/biplot-1.png){.r-stretch}
+![](figs/docs/01_phispace_annotation_files/figure-html/biplot-1.png){.r-stretch}
 
 ::: {.fragment}
 Most foetal cells (left) sit at high PC1, where the `fetal` arrow
-(right) points. Read the two panels together.
+(right) points.
 :::
 
-::: {.notes}
-PC1 explains 37.6% and PC2 16.4% of the variance in the score matrix.
-:::
 
-## Scores collapse to labels, not the other way
+
+
+
+
+
+## Scores collapse to labels
 
 `getLabels()` picks the highest score. Donor stage (rows) vs. best
 reference age group (columns):
@@ -243,16 +298,27 @@ reference age group (columns):
 . . .
 
 Foetal cells are clearly foetal. Post-natal cells **spread** over the
-post-natal age groups: the hard label hides that spread.
+post-natal age groups.
+
+
+
+
+
+
 
 ## Cardiomyocytes vary within a stage
 
-![](../docs/01_phispace_annotation_files/figure-html/cm-score-distribution-1.png){.r-stretch}
+![](figs/docs/01_phispace_annotation_files/figure-html/cm-score-distribution-1.png){.r-stretch}
 
 . . .
 
-Each donor stage covers a **range** of scores. Module 2 orders
-cardiomyocytes along this range.
+Each donor stage covers a **range** of scores. 
+
+
+
+
+
+
 
 # Wrap-up
 
@@ -276,16 +342,16 @@ cardiomyocytes move to a different age group?
 :::
 :::
 
-Solutions are folded under each exercise in the Rmd and on the website.
+
+
+
 
 ## Recap
 
 ::: {.incremental}
-- Φ-Space gives each cell a **score for every reference phenotype**, not
-  one label.
+- Φ-Space gives each cell a **score for every reference phenotype**.
 - Reference and query are different data: **no double-dipping**.
-- Scores can always become labels (`getLabels()`); labels cannot become
-  scores.
+- Scores can always become labels (`getLabels()`).
 - Module 1 saves the annotated query for Module 2:
   `results/05_phispace_query.rds`.
 :::
